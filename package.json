@@ -1,0 +1,31 @@
+{
+  "name": "hubspot-serverless-scan",
+  "version": "1.0.0",
+  "description": "Free check before HubSpot turns off design manager serverless functions (1 Feb 2027): which live pages still call /_hcms/api/, and an inventory of a design manager backup with an HTTP-method check.",
+  "bin": {
+    "hubspot-serverless-scan": "bin/hubspot-serverless-scan.js"
+  },
+  "files": [
+    "bin",
+    "lib",
+    "browser",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "hubspot",
+    "hubspot-cms",
+    "serverless",
+    "serverless-functions",
+    "hcms",
+    "migration",
+    "design-manager"
+  ],
+  "license": "MIT",
+  "config": {
+    "packUrl": "https://arvtek.gumroad.com/l/hubspot-serverless-move"
+  }
+}
