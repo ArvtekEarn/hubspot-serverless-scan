@@ -15,7 +15,7 @@ const PKG = require('../package.json');
 const PACK_URL = process.env.HSM_PACK_URL || (PKG.config && PKG.config.packUrl) || 'https://arvtek.gumroad.com/l/hubspot-serverless-move';
 const VERSION = PKG.version;
 
-const HELP = `hs-serverless-move ${VERSION}${PACK ? '' : ' (free scanner)'}: HubSpot design manager serverless functions stop on 1 Feb 2027
+const HELP = `${PACK ? "hs-serverless-move" : "hubspot-serverless-scan"} ${VERSION}${PACK ? '' : ' (free scanner)'}: HubSpot design manager serverless functions stop on 1 Feb 2027
 
 Free:
   scan <site> [--max 200] [--out dir]
