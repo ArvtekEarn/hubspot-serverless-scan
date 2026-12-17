@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HubSpot serverless functions deprecated (1 Feb 2027): find and move every /_hcms/api call</title>
+<meta name="description" content="HubSpot CMS serverless functions in the design manager stop on 1 February 2027: every /_hcms/api request fails. Free scan of which pages still call them, inventory with HTTP-method check, and a checklist for the move to /hs/serverless developer projects.">
+<link rel="canonical" href="https://arvtekearn.github.io/hubspot-serverless-scan/">
+<meta property="og:title" content="HubSpot serverless functions stop on 1 Feb 2027: free scan">
+<meta property="og:description" content="Which live pages still call /_hcms/api, what breaks, and what to move to /hs/serverless.">
+<meta property="og:type" content="website">
+<style>
+  :root { --fg:#1d2433; --muted:#5b6475; --bg:#fff; --soft:#f4f6fa; --line:#dfe3ea; --accent:#c2410c; --ok:#166534; }
+  @media (prefers-color-scheme: dark) { :root { --fg:#e6e9ef; --muted:#a3abba; --bg:#12151c; --soft:#1b2029; --line:#2b3240; --accent:#fb923c; --ok:#4ade80; } }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; color:var(--fg); background:var(--bg); }
+  main { max-width: 860px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-size: 2rem; line-height:1.2; margin: 0 0 12px; }
+  h2 { margin-top: 44px; font-size: 1.35rem; }
+  .lead { font-size: 1.12rem; color: var(--muted); }
+  .alert { border-left: 4px solid var(--accent); background: var(--soft); padding: 12px 16px; border-radius: 6px; }
+  .count { font-weight: 700; color: var(--accent); }
+  pre, code { font-family: ui-monospace,SFMono-Regular,Menlo,monospace; font-size: .92em; }
+  pre { background: var(--soft); border:1px solid var(--line); padding: 12px 14px; border-radius: 8px; overflow:auto; position: relative; }
+  pre.snippet { max-height: 220px; }
+  button.copy { position:absolute; top:8px; right:8px; font: inherit; font-size:.8rem; padding:4px 10px; border-radius:6px; border:1px solid var(--line); background:var(--bg); color:var(--fg); cursor:pointer; }
+  table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+  th, td { text-align:left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .grid { display:grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 700px) { .grid { grid-template-columns: 1fr; } }
+  .card { border:1px solid var(--line); border-radius: 10px; padding: 16px 18px; }
+  .card h3 { margin: 0 0 6px; }
+  .price { font-size: 1.6rem; font-weight: 700; }
+  .btn { display:inline-block; padding: 10px 18px; border-radius: 8px; background: var(--accent); color: #fff; text-decoration:none; font-weight:600; }
+  .btn[aria-disabled="true"] { opacity:.55; pointer-events:none; }
+  ul.check li::marker { content: "✓  "; color: var(--ok); }
+  details { border-bottom: 1px solid var(--line); padding: 10px 0; }
+  summary { cursor: pointer; font-weight: 600; }
+  footer { margin-top: 56px; color: var(--muted); font-size: .9rem; }
+</style>
+</head>
+<body>
+<main>
+<h1>HubSpot serverless functions are deprecated: every <code>/_hcms/api</code> call stops on 1 February 2027</h1>
+<p class="lead">If a HubSpot CMS site uses design manager serverless functions (forms, calculators, gated content, HubDB
+tools), they have been read-only since 17 November 2026 and stop answering on <strong>1 February 2027</strong>
+(<span class="count" id="days">–</span> days left). HubSpot can't migrate them automatically. Find out in a minute
+whether a site is affected, and get the list of what to move.</p>
+<p class="alert">Source: <a href="https://developers.hubspot.com/changelog/sunsetting-design-manager-serverless-functions-and-older-node.js-runtimes-for-custom-code-actions">HubSpot developer changelog</a>
+and the <a href="https://developers.hubspot.com/docs/cms/reference/serverless-functions/migrate-design-manager-serverless-to-projects">migration guide</a>.
+The new home is a developer project (platform 2026.03 or later) serving <code>/hs/serverless/&lt;same path&gt;</code>, on Content Hub Enterprise.</p>
+
+<h2 id="scan">1. Free check: which live pages still call <code>/_hcms/api</code>?</h2>
+<p>From a terminal (Node.js 18+), nothing to install:</p>
+<pre><button class="copy" data-copy="cmd-scan">Copy</button><code id="cmd-scan">npx github:ArvtekEarn/hubspot-serverless-scan scan www.client-site.com</code></pre>
+<p>It reads the site's sitemap, every page and the HubSpot-hosted JavaScript they load, and lists each
+<code>/_hcms/api/&lt;endpoint&gt;</code> call with the pages that make it. Public pages only, one request at a time,
+<code>robots.txt</code> honoured, nothing sent anywhere.</p>
+<p><strong>No Node.js?</strong> Open the site in Chrome or Firefox, press F12, open the <em>Console</em>, paste this and press Enter:</p>
+<pre class="snippet"><button class="copy" data-copy="snippet">Copy</button><code id="snippet">Loading…</code></pre>
+<details><summary>Why can't I just paste the URL into this page?</summary>
+<p>Browsers stop one website from reading another website's pages (CORS), and HubSpot pages and sitemaps don't allow
+it. A command-line tool, or a snippet run on the site itself, can read them. A page like this one could only do it
+through a proxy server, which would see your clients' sites; we chose not to run one.</p></details>
+
+<h2 id="inventory">2. Free inventory of a design manager backup</h2>
+<pre><button class="copy" data-copy="cmd-inv">Copy</button><code id="cmd-inv">hs cms fetch / ./dm-backup
+npx github:ArvtekEarn/hubspot-serverless-scan inventory ./dm-backup</code></pre>
+<ul class="check">
+  <li>Every endpoint, old → new URL, secrets, environment values, npm packages.</li>
+  <li>What breaks: dead HubSpot API keys (sunset in 2022), hard-coded tokens, duplicate paths, <code>context.query</code>, <code>context.secrets</code>, empty-body checks, preloaded <code>axios</code> 0.19.</li>
+  <li>Every caller (file:line), including URLs kept in a variable or a base path.</li>
+  <li>HTTP method check: what each caller really sends vs the <code>method</code> in <code>serverless.json</code> (missing means GET), so the new <code>methods</code> list doesn't cause 405s.</li>
+</ul>
+
+<h2 id="changes">What changes from <code>/_hcms/api</code> to <code>/hs/serverless</code></h2>
+<table>
+  <tr><th>Design manager (old)</th><th>Developer project (new)</th></tr>
+  <tr><td><code>serverless.json</code> with an <code>endpoints</code> map</td><td>one <code>*-hsmeta.json</code> per function, <code>config.endpoint.methods</code> array</td></tr>
+  <tr><td><code>exports.main = (context, sendResponse) =&gt; …</code></td><td><code>exports.main = async (context) =&gt; response</code></td></tr>
+  <tr><td><code>context.secrets.NAME</code></td><td><code>process.env.NAME</code>, listed in <code>secretKeys</code></td></tr>
+  <tr><td><code>context.body</code> undefined on GET</td><td><code>{}</code></td></tr>
+  <tr><td><code>x-client-ip</code> header</td><td><code>true-client-ip</code> only</td></tr>
+  <tr><td><code>context.limits</code>, <code>context.endpoint</code></td><td>gone (429 when over the limit)</td></tr>
+  <tr><td><code>axios</code>, <code>request</code>, <code>@hubspot/api-client</code> preloaded</td><td>declare them in <code>package.json</code></td></tr>
+  <tr><td>10 s timeout, <code>hs cms upload</code> goes live</td><td>15 s, numbered builds with <code>hs project upload</code>, rollback to any build</td></tr>
+</table>
+
+<h2 id="move">3. The move itself</h2>
+<p>Move each endpoint to a developer project (platform 2026.09) as described in HubSpot's
+<a href="https://developers.hubspot.com/docs/cms/reference/serverless-functions/migrate-design-manager-serverless-to-projects">migration guide</a>.
+The inventory gives you the checklist: every endpoint and its new URL, its secrets and methods, and every caller to update.
+The scanner is free, MIT-licensed and open source: <a href="https://github.com/ArvtekEarn/hubspot-serverless-scan">github.com/ArvtekEarn/hubspot-serverless-scan</a>.</p>
+
+<h2 id="faq">Questions</h2>
+<details><summary>Are HubSpot serverless functions deprecated?</summary>
+<p>The design manager kind (<code>.functions</code> folders, <code>serverless.json</code>, URLs under <code>/_hcms/api/</code>) is: no new ones since 3 November 2026, read-only since 17 November 2026, and off on 1 February 2027. HubSpot CMS serverless functions continue as <em>app functions</em> in developer projects, under <code>/hs/serverless/</code>.</p></details>
+<details><summary>What is <code>/_hcms/api</code> (hcms api)?</summary>
+<p>The URL prefix of design manager serverless functions on a HubSpot CMS site, for example <code>https://www.example.com/_hcms/api/contact-lookup</code>. Front-end code (modules, templates, theme JS) calls it with <code>fetch</code>, jQuery or a form. After 1 February 2027 those requests fail.</p></details>
+<details><summary>Do I have to rewrite my HubSpot CMS serverless functions?</summary>
+<p>Mostly no: the handler logic can stay, wrapped for the new <code>context</code> and response format (see the table above). HubSpot recommends a later rewrite to the native <code>async</code> form and current API versions; do it after the deadline, endpoint by endpoint.</p></details>
+<details><summary>Is there a HubSpot serverless functions example for the new platform?</summary>
+<p>A minimal one: a file <code>src/app/functions/hello.js</code> with <code>exports.main = async (context) =&gt; ({ statusCode: 200, body: { hi: context.params.name?.[0] } })</code> and <code>hello-hsmeta.json</code> with <code>{"uid":"hello","type":"app-function","config":{"entrypoint":"/app/functions/hello.js","secretKeys":[],"endpoint":{"path":"hello","methods":["GET"]}}}</code>. It answers at <code>/hs/serverless/hello</code>. You need one pair per old endpoint.</p></details>
+<details><summary>Which subscription do the new functions need?</summary>
+<p>Public endpoints need Content Hub Enterprise, as before. HubSpot says they are not available in developer test accounts.</p></details>
+<details><summary>Does the scan touch my HubSpot account?</summary>
+<p>No. <code>scan</code> reads public pages like a browser. <code>inventory</code> reads a local backup made with the HubSpot CLI (<code>hs cms fetch</code>, read-only). Nothing is uploaded for you.</p></details>
+
+<footer>
+<p>Independent tool, not made or endorsed by HubSpot. HubSpot is a trademark of HubSpot, Inc.</p>
+</footer>
+</main>
+<script>
+  (function () {
+    var d = Math.ceil((Date.UTC(2027, 1, 1) - Date.now()) / 864e5);
+    document.getElementById('days').textContent = d > 0 ? d : 0;
+    fetch('scan-console.js').then(function (r) { return r.text(); }).then(function (t) { document.getElementById('snippet').textContent = t; })
+      .catch(function () { document.getElementById('snippet').textContent = 'Could not load the snippet: see browser/scan-console.js in the repository.'; });
+    document.querySelectorAll('button.copy').forEach(function (b) {
+      b.addEventListener('click', function () {
+        navigator.clipboard.writeText(document.getElementById(b.dataset.copy).textContent).then(function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1500); });
+      });
+    });
+  })();
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Are HubSpot serverless functions deprecated?","acceptedAnswer":{"@type":"Answer","text":"Design manager serverless functions (URLs under /_hcms/api/) are read-only since 17 November 2026 and stop on 1 February 2027. They continue as app functions in developer projects under /hs/serverless/."}},
+{"@type":"Question","name":"What is /_hcms/api?","acceptedAnswer":{"@type":"Answer","text":"The URL prefix of design manager serverless functions on a HubSpot CMS site. Requests to it fail after 1 February 2027."}},
+{"@type":"Question","name":"Which subscription do the new functions need?","acceptedAnswer":{"@type":"Answer","text":"Public endpoints need Content Hub Enterprise. HubSpot says they are not available in developer test accounts."}}
+]}
+</script>
+</body>
+</html>
