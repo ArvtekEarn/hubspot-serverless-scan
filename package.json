@@ -24,8 +24,5 @@
     "migration",
     "design-manager"
   ],
-  "license": "MIT",
-  "config": {
-    "packUrl": "https://arvtek.gumroad.com/l/hubspot-serverless-move"
-  }
+  "license": "MIT"
 }

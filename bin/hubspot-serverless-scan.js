@@ -12,7 +12,8 @@ const { writeFile } = require('../lib/util');
 // The free scanner ships without these files; the pack has them. No licence key: see LICENSING.md.
 const PACK = fs.existsSync(path.join(__dirname, '..', 'lib', 'convert.js'));
 const PKG = require('../package.json');
-const PACK_URL = process.env.HSM_PACK_URL || (PKG.config && PKG.config.packUrl) || 'https://arvtek.gumroad.com/l/hubspot-serverless-move';
+const PACK_URL = process.env.HSM_PACK_URL || (PKG.config && PKG.config.packUrl) || '';
+const PACK_REF = PACK_URL || 'not on sale yet';
 const VERSION = PKG.version;
 
 const HELP = `${PACK ? "hs-serverless-move" : "hubspot-serverless-scan"} ${VERSION}${PACK ? '' : ' (free scanner)'}: HubSpot design manager serverless functions stop on 1 Feb 2027
@@ -23,7 +24,7 @@ Free:
   inventory <backup-dir>
       every endpoint, method check, blockers and caller in a design manager backup (\`hs cms fetch / ./dm-backup\`)
 
-Pack${PACK ? '' : ` (not in the free scanner: ${PACK_URL})`}:
+Pack${PACK ? '' : ` (not in the free scanner: ${PACK_REF})`}:
   plan <backup-dir> [--out dir] [--name project-name] [--probe]
       <out>/PLAN.md        inventory, method check, blockers, every caller, steps
       <out>/plan.json      the same, machine-readable
@@ -38,7 +39,7 @@ function arg(args, name, def) { const i = args.indexOf(name); return i >= 0 ? ar
 
 function needPack(cmd) {
   if (PACK) return false;
-  console.error(`\`${cmd}\` is part of the pack (converted project, adapter, rewritten callers, local runner).\nThe free scanner does \`scan\` and \`inventory\`. Pack: ${PACK_URL}`);
+  console.error(`\`${cmd}\` is part of the pack (converted project, adapter, rewritten callers, local runner).\nThe free scanner does \`scan\` and \`inventory\`. Pack: ${PACK_REF}`);
   return true;
 }
 
@@ -55,7 +56,7 @@ async function main(argv) {
     const methods = crossCheckMethods(inv, callers);
     if (cmd === 'inventory') {
       process.stdout.write(inventoryMarkdown(inv, callers, null, methods.orphans));
-      if (!PACK) process.stdout.write(`\nNext: \`plan\` writes the converted project and the rewritten callers in one go (pack: ${PACK_URL}).\n`);
+      if (!PACK) process.stdout.write(`\nNext: \`plan\` writes the converted project and the rewritten callers in one go (pack: ${PACK_REF}).\n`);
       return eps.length ? 0 : 1;
     }
     const { convert } = require('../lib/convert');
@@ -93,7 +94,7 @@ async function main(argv) {
     const out = arg(rest, '--out');
     if (out) { writeFile(path.join(out, 'CRAWL.md'), md); writeFile(path.join(out, 'crawl.json'), JSON.stringify(r, null, 2)); }
     process.stdout.write(md);
-    if (Object.keys(r.byEndpoint).length && !PACK) process.stdout.write(`\nThese pages break on 1 Feb 2027. Fix in one command from a design manager backup: ${PACK_URL}\n`);
+    if (Object.keys(r.byEndpoint).length && !PACK) process.stdout.write(`\nThese pages break on 1 Feb 2027. Next: \`inventory\` on a design manager backup lists every endpoint and caller to move.${PACK_URL ? ` One-command fix: ${PACK_URL}` : ''}\n`);
     return 0;
   }
   console.error(`Unknown command: ${cmd}\n\n${HELP}`);

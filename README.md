@@ -40,9 +40,8 @@ methods in `serverless.json` (missing `"method"` means GET), so the new `methods
 
 ## Then: the move itself
 
-The **pack** does the rest in one command (`plan`): a ready developer project (platform 2026.09, Node 24) that
-runs your original functions unchanged at `/hs/serverless/`, rewritten copies of every caller, a step-by-step
-PLAN.md, and a local runner to compare responses before uploading. $49 per agency, unlimited client portals:
-https://arvtek.gumroad.com/l/hubspot-serverless-move
+Move each endpoint to a developer project (platform 2026.09) as described in HubSpot's
+[migration guide](https://developers.hubspot.com/docs/cms/reference/serverless-functions/migrate-design-manager-serverless-to-projects). The inventory above gives you the list: every endpoint, its new URL, its
+secrets and methods, and every caller to update.
 
 MIT licence. Nothing is sent anywhere; no account needed.
